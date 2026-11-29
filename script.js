@@ -1,98 +1,93 @@
-/* Pomiar: strona tylko wypycha zdarzenia do dataLayer.
-   GTM decyduje (zależnie od zgód), czy i dokąd je wysłać.
-   Do dataLayer NIGDY nie trafia imię, e-mail, telefon ani treść wiadomości. */
+/* ============================================================
+   migaMY – zachowanie strony
+   Strona tylko dopisuje sygnały do lokalnej tablicy dataLayer.
+   Sama tablica niczego nie wysyła do Google ani Meta – na spotkaniu 3
+   odczyta ją GTM. Do dataLayer NIE trafiają wartości pól formularza.
+   ============================================================ */
 window.dataLayer = window.dataLayer || [];
-function track(event, params) {
-  window.dataLayer.push(Object.assign({ event: event }, params || {}));
-}
 
-/* 1. Kliknięcia CTA prowadzących do formularza.
-   cta_id: nawigacja, naglowek, hero, program, faq, stopka */
-document.querySelectorAll('[data-cta-id]').forEach(function (el) {
-  el.addEventListener('click', function () {
-    track('cta_click', {
-      cta_id: el.dataset.ctaId,
-      cta_text: el.textContent.replace(/[↗↓]/g, '').trim(),
-      cta_target: 'zapis'
+var FORM_ID = 'lead-form';
+
+/* ---------- 1. cta_click – raz na rzeczywiste kliknięcie CTA ---------- */
+document.querySelectorAll('[data-cta-location]').forEach(function (cta) {
+  cta.addEventListener('click', function () {
+    window.dataLayer.push({
+      event: 'cta_click',
+      cta_location: cta.dataset.ctaLocation
     });
   });
 });
 
-/* 2. Widoczność sekcji programu (oferty) – raz na odsłonę, przy 50% widoczności */
-var offer = document.querySelector('[data-section-id]');
-if (offer && 'IntersectionObserver' in window) {
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        track('section_view', { section_id: entry.target.dataset.sectionId });
-        io.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.5 });
-  io.observe(offer);
-}
-
-/* 3. Formularz: walidacja, form_start, generate_lead */
-var form = document.getElementById('lead-form');
-var success = document.getElementById('lead-success');
-var FORM_ID = 'zapis_migamy';
-var started = false;
+/* ---------- 2. Formularz ---------- */
+var form = document.getElementById(FORM_ID);
+var submitBtn = document.getElementById('lead-submit');
+var successMsg = document.getElementById('lead-success');
+var formStarted = false;   // form_start najwyżej raz na wyświetlenie strony
+var leadDone = false;      // lead_success najwyżej raz na wyświetlenie strony
 
 if (form) {
-  form.addEventListener('input', startOnce);
-  form.addEventListener('change', startOnce);
-  form.addEventListener('submit', onSubmit);
+  /* form_start – pierwsza zmiana wartości dowolnego pola */
+  form.addEventListener('input', markStart);
+  form.addEventListener('change', markStart);
+
+  form.addEventListener('submit', function (e) {
+    // Zatrzymuje domyślną wysyłkę: brak żądania do serwera
+    // i brak wartości pól w adresie URL.
+    e.preventDefault();
+
+    // Blokada podwójnego sukcesu (np. szybkie podwójne kliknięcie)
+    if (leadDone) return;
+
+    // KROK A – WALIDACJA. Przy błędzie kończymy tutaj: brak sukcesu i brak sygnału.
+    if (!validate()) return;
+
+    // KROK B – POTWIERDZONY (demonstracyjny) SUKCES.
+    // W prawdziwym formularzu ten fragment byłby wywołany dopiero
+    // po potwierdzeniu z serwera. Tu jawnie symulujemy sukces.
+    leadDone = true;
+    submitBtn.disabled = true;
+    successMsg.hidden = false;
+    successMsg.focus();
+
+    // KROK C – SYGNAŁ. Tylko identyfikator formularza, bez wartości pól.
+    window.dataLayer.push({
+      event: 'lead_success',
+      form_id: FORM_ID
+    });
+  });
 }
 
-function startOnce() {
-  if (started) return;
-  started = true;
-  track('form_start', { form_id: FORM_ID });
+function markStart() {
+  if (formStarted) return;
+  formStarted = true;
+  window.dataLayer.push({ event: 'form_start', form_id: FORM_ID });
 }
 
-function setError(input, errId, msg) {
+function setError(field, errId, msg) {
   document.getElementById(errId).textContent = msg || '';
-  input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  field.setAttribute('aria-invalid', msg ? 'true' : 'false');
   return !msg;
 }
 
 function validate() {
-  var f = form.elements;
-  var email = f.email.value.trim();
-  var phone = f.phone.value.trim();
-  var phoneDigits = phone.replace(/\D/g, '');
+  var email = form.elements.email;
+  var termin = form.elements.termin;
+  var value = email.value.trim();
 
-  var checks = [
-    [f.name, setError(f.name, 'f-name-err',
-      f.name.value.trim().length < 2 ? 'Wpisz imię (co najmniej 2 znaki).' : '')],
-    [f.email, setError(f.email, 'f-email-err',
-      !email ? 'Wpisz adres e-mail.' :
-      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? 'Wpisz adres w formacie twoj@email.pl.' : '')],
-    [f.phone, setError(f.phone, 'f-phone-err',
-      phone && (!/^[+\d\s()-]+$/.test(phone) || phoneDigits.length < 9 || phoneDigits.length > 15)
-        ? 'Wpisz poprawny numer (9–15 cyfr) albo zostaw pole puste.' : '')],
-    [f.privacy, setError(f.privacy, 'f-privacy-err',
-      f.privacy.checked ? '' : 'Potwierdź zapoznanie się z polityką prywatności.')]
+  var results = [
+    [email, setError(email, 'f-email-err',
+      !value ? 'Wpisz adres e-mail.' :
+      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value) ? 'Wpisz adres w formacie nazwa@domena.pl, np. test@example.com.' : '')],
+    [termin, setError(termin, 'f-termin-err',
+      termin.value ? '' : 'Wybierz preferowany termin.')]
   ];
-  var firstBad = checks.find(function (c) { return !c[1]; });
-  if (firstBad) firstBad[0].focus();
-  return !firstBad;
+
+  var firstInvalid = results.find(function (r) { return !r[1]; });
+  if (firstInvalid) firstInvalid[0].focus();   // fokus na pierwszym błędnym polu
+  return !firstInvalid;
 }
 
-function onSubmit(e) {
-  e.preventDefault(); // brak wysyłki i brak danych w adresie URL
-  if (!validate()) return;
-
-  // Tylko parametry nieosobowe
-  track('generate_lead', { form_id: FORM_ID });
-
-  form.reset();
-  form.hidden = true;
-  success.hidden = false;
-  success.focus();
-}
-
-/* 4. Zmiana zgód – działa po instalacji Cookiebot (spotkanie 3) */
+/* ---------- 3. Zmiana zgód – zadziała po instalacji Cookiebot (spotkanie 3) ---------- */
 var consentBtn = document.getElementById('consent-settings');
 if (consentBtn) {
   consentBtn.addEventListener('click', function () {

@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <!-- GTM (noscript) – odkomentujcie razem z fragmentem w <head>
@@ -42,11 +42,11 @@
       </a>
       <nav class="top__nav" aria-label="Główna">
         <a href="#o-kursie">O kursie</a>
-        <a href="#program">Program</a>
+        <a href="#oferta">Program</a>
         <a href="#o-pjm">O PJM</a>
-        <a href="#zapis" data-cta-id="nawigacja">Zapisy</a>
+        <a href="#zapis" id="cta-nawigacja" data-cta-location="nawigacja">Zapisy</a>
       </nav>
-      <a class="btn btn--small" href="#zapis" data-cta-id="naglowek">Dołącz do kursu <span aria-hidden="true">↗</span></a>
+      <a class="btn btn--small" href="#zapis" id="cta-naglowek" data-cta-location="naglowek">Dołącz do kursu <span aria-hidden="true">↗</span></a>
     </div>
   </header>
 
@@ -59,14 +59,14 @@
           <h1 id="hero-title">Podstawy PJM.<br>8 spotkań razem.</h1>
           <p class="lead">Poznaj podstawy polskiego języka migowego podczas 8&nbsp;spotkań. Od pierwszych znaków do prostych rozmów.</p>
           <div class="hero__actions">
-            <a class="btn" href="#zapis" data-cta-id="hero">Chcę dołączyć do migaMY <span aria-hidden="true">↗</span></a>
-            <a class="btn btn--ghost" href="#program">Poznaj program <span aria-hidden="true">↓</span></a>
+            <a class="btn" href="#zapis" id="cta-hero" data-cta-location="hero">Chcę dołączyć do migaMY <span aria-hidden="true">↗</span></a>
+            <a class="btn btn--ghost" href="#oferta">Poznaj program <span aria-hidden="true">↓</span></a>
           </div>
           <p class="small">Zaczynamy od zera. Nie potrzebujesz doświadczenia.</p>
           <p class="hero__line">8 spotkań. Pierwsze znaki. Nowe możliwości.</p>
         </div>
         <figure class="hero__media">
-          <img src="img/hero-migaMY.jpg" width="1024" height="1024"
+          <img src="assets/hero-migaMY.jpg" width="1024" height="1024"
                alt="Uśmiechnięta kobieta w niebieskiej koszulce miga na tle jasnofioletowej ściany.">
           <span class="chip"><span class="chip__dot" aria-hidden="true"></span> migaMY od podstaw</span>
           <figcaption class="hero__card">
@@ -99,8 +99,8 @@
       </div>
     </section>
 
-    <!-- PROGRAM = sekcja oferty mierzona widocznością -->
-    <section class="section section--sage" id="program" data-section-id="program" aria-labelledby="program-title">
+    <!-- OFERTA (program kursu) – id="oferta" posłuży w GTM do pomiaru widoczności -->
+    <section class="section section--sage" id="oferta" aria-labelledby="program-title">
       <div class="wrap">
         <p class="label">Jeden kurs. Osiem spotkań. Pierwsze rozmowy.</p>
         <h2 id="program-title">Od pierwszego znaku do podstaw PJM.</h2>
@@ -116,7 +116,7 @@
           <li><span class="label">Spotkanie 08</span><h3>Łączymy wszystko</h3><p>Powtórka, praktyka rozmów i&nbsp;wskazówki do dalszej nauki.</p></li>
         </ol>
         <p class="program__cta">
-          <a class="btn" href="#zapis" data-cta-id="program">Zapytaj o najbliższy termin <span aria-hidden="true">↗</span></a>
+          <a class="btn" href="#zapis" id="cta-oferta" data-cta-location="oferta">Zapytaj o najbliższy termin <span aria-hidden="true">↗</span></a>
         </p>
       </div>
     </section>
@@ -124,7 +124,7 @@
     <!-- O PJM -->
     <section class="section" id="o-pjm" aria-labelledby="pjm-title">
       <div class="wrap pjm">
-        <img class="pjm__img" src="img/rozmowa-pjm.jpg" width="1264" height="848" loading="lazy"
+        <img class="pjm__img" src="assets/rozmowa-pjm.jpg" width="1264" height="848" loading="lazy"
              alt="Kobieta i mężczyzna rozmawiają w języku migowym przy stoliku w kawiarni.">
         <div>
           <p class="label">Poznaj język. Zrozum ludzi.</p>
@@ -148,7 +148,7 @@
           <div><dt>Dla kogo jest migaMY?</dt><dd>Dla osób, które chcą zacząć naukę PJM od podstaw. Nie potrzebujesz wcześniejszego doświadczenia.</dd></div>
           <div><dt>Ile spotkań obejmuje kurs?</dt><dd>Kurs składa się z&nbsp;8 spotkań poświęconych podstawom PJM i&nbsp;praktycznemu wykorzystaniu poznanych znaków.</dd></div>
           <div><dt>Czy po kursie będę biegle migać?</dt><dd>To pierwszy krok, nie pełna biegłość. Poznasz podstawy, które pomogą Ci zacząć proste rozmowy i&nbsp;uczyć się dalej.</dd></div>
-          <div><dt>Jak zgłosić udział i poznać szczegóły?</dt><dd><a href="#zapis" data-cta-id="faq">Wypełnij formularz poniżej</a>. Możesz też zapytać w&nbsp;nim o&nbsp;terminy, cenę i&nbsp;organizację spotkań.</dd></div>
+          <div><dt>Jak zgłosić udział i poznać szczegóły?</dt><dd><a href="#zapis" id="cta-faq" data-cta-location="faq">Wypełnij formularz poniżej</a>. Możesz też zapytać w&nbsp;nim o&nbsp;terminy, cenę i&nbsp;organizację spotkań.</dd></div>
         </dl>
       </div>
     </section>
@@ -172,47 +172,40 @@
           <h3>Chcę dołączyć do migaMY</h3>
           <p class="muted">Wypełnij formularz, aby zapytać o&nbsp;udział w&nbsp;kursie.</p>
 
-          <form id="lead-form" novalidate>
+          <form id="lead-form" method="post" action="#zapis" novalidate>
+            <div class="field">
+              <label for="f-email">E-mail <span class="req">*</span></label>
+              <input id="f-email" name="email" type="email" autocomplete="email" placeholder="test@example.com" required aria-describedby="f-email-err">
+              <p class="err" id="f-email-err"></p>
+            </div>
+
             <div class="row">
               <div class="field">
-                <label for="f-name">Imię <span aria-hidden="true">*</span></label>
-                <input id="f-name" name="name" type="text" autocomplete="given-name" placeholder="Twoje imię" required aria-describedby="f-name-err">
-                <p class="err" id="f-name-err"></p>
+                <label for="f-termin">Preferowany termin <span class="req">*</span></label>
+                <select id="f-termin" name="termin" required aria-describedby="f-termin-err">
+                  <option value="">Wybierz termin</option>
+                  <option value="dzien-tygodnia-wieczor">Wieczory w tygodniu</option>
+                  <option value="weekend">Weekend</option>
+                  <option value="nie-wiem">Jeszcze nie wiem</option>
+                </select>
+                <p class="err" id="f-termin-err"></p>
               </div>
               <div class="field">
-                <label for="f-email">E-mail <span aria-hidden="true">*</span></label>
-                <input id="f-email" name="email" type="email" autocomplete="email" placeholder="twoj@email.pl" required aria-describedby="f-email-err">
-                <p class="err" id="f-email-err"></p>
+                <label for="f-temat">Chcę zapytać o <span class="opt">(opcjonalnie)</span></label>
+                <select id="f-temat" name="temat">
+                  <option value="">Wybierz temat</option>
+                  <option value="terminy">Terminy</option>
+                  <option value="cena">Cenę</option>
+                  <option value="forma">Formę zajęć</option>
+                </select>
               </div>
             </div>
 
-            <div class="field">
-              <label for="f-phone">Telefon (opcjonalnie)</label>
-              <input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="Numer telefonu" aria-describedby="f-phone-err">
-              <p class="err" id="f-phone-err"></p>
-            </div>
-
-            <div class="field">
-              <label for="f-msg">Wiadomość (opcjonalnie)</label>
-              <textarea id="f-msg" name="message" rows="4" maxlength="1000" placeholder="O co chcesz zapytać przed pierwszym spotkaniem?"></textarea>
-            </div>
-
-            <div class="field">
-              <label class="check">
-                <input id="f-privacy" type="checkbox" name="privacy" required aria-describedby="f-privacy-err">
-                <span>Potwierdzam zapoznanie się z&nbsp;<a href="#o-stronie">polityką prywatności</a>. <span aria-hidden="true">*</span></span>
-              </label>
-              <p class="err" id="f-privacy-err"></p>
-            </div>
-
-            <button class="btn btn--full" type="submit">Wyślij zgłoszenie <span aria-hidden="true">↗</span></button>
-            <p class="form-note">* Pola wymagane. Formularz służy do zgłoszenia zainteresowania. Samo wysłanie nie oznacza rezerwacji miejsca ani płatności.</p>
+            <button id="lead-submit" class="btn btn--full" type="submit">Wyślij zgłoszenie <span aria-hidden="true">↗</span></button>
+            <p class="form-note"><span class="req">*</span> Pole wymagane. Formularz jest demonstracją: niczego nie wysyła i&nbsp;nie oznacza rezerwacji miejsca ani płatności. Więcej w&nbsp;<a href="#o-stronie">informacji o&nbsp;prywatności</a>.</p>
           </form>
 
-          <div id="lead-success" class="success" tabindex="-1" hidden>
-            <h3>Dziękujemy, zgłoszenie przyjęte!</h3>
-            <p>To wersja demonstracyjna – dane nie zostały nigdzie przesłane ani zapisane.</p>
-          </div>
+          <p id="lead-success" class="success" role="status" tabindex="-1" hidden>Demonstracja zakończona — dane nie zostały wysłane</p>
         </div>
       </div>
     </section>
@@ -227,15 +220,15 @@
         </div>
         <nav class="foot__nav" aria-label="Stopka">
           <a href="#o-pjm">O PJM</a>
-          <a href="#program">Program</a>
-          <a href="#zapis" data-cta-id="stopka">Zapisy</a>
+          <a href="#oferta">Program</a>
+          <a href="#zapis" id="cta-stopka" data-cta-location="stopka">Zapisy</a>
         </nav>
       </div>
 
       <div class="foot__info" id="o-stronie">
         <p><strong>O tej stronie i prywatności.</strong> To projekt edukacyjny wykonany na zajęciach z&nbsp;analityki internetowej. Kurs migaMY jest fikcyjny. Formularz działa demonstracyjnie: dane nie są nigdzie wysyłane ani zapisywane.</p>
-        <p><strong>Narzędzia pomiarowe.</strong> Po wyrażeniu zgody strona używa Google Analytics 4 i&nbsp;Microsoft Clarity (analityka) oraz Meta Pixel (marketing), uruchamianych przez Google Tag Manager. Bez zgody te narzędzia nie są uruchamiane. Treść formularza, imię, e-mail ani telefon nie trafiają do żadnego z&nbsp;nich.</p>
-        <!-- Uzupełnijcie źródło zdjęć (np. „wygenerowane w …”, „Unsplash, autor …”) -->
+        <p><strong>Narzędzia pomiarowe.</strong> Po wyrażeniu zgody strona używa Google Analytics 4 i&nbsp;Microsoft Clarity (analityka) oraz Meta Pixel (marketing), uruchamianych przez Google Tag Manager. Bez zgody te narzędzia nie są uruchamiane. Adres e-mail ani inne wartości pól formularza nie trafiają do żadnego z&nbsp;nich.</p>
+        <!-- Zdjęcia w assets/. Uzupełnijcie ich źródło (np. „wygenerowane w …”, „Unsplash, autor …”) -->
         <p class="credits">Zdjęcia: źródło – patrz raport projektu. Krój pisma: Inter (Google Fonts, licencja OFL).</p>
       </div>
 

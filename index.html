@@ -9,13 +9,14 @@
   <!-- dataLayer musi istnieć przed kontenerem GTM -->
   <script>window.dataLayer = window.dataLayer || [];</script>
 
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-567KLR3Q"></script>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MDRM8X5D"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
+  <!-- Google Tag Manager – JEDEN kontener. Cookiebot i GA4 są konfigurowane w GTM,
+       więc na stronie nie ma osobnego skryptu Cookiebot ani gtag.js. -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-567KLR3Q');</script>
+  <!-- End Google Tag Manager -->
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,10 +24,10 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- GTM (noscript) – odkomentujcie razem z fragmentem w <head>
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXXXXX"
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-567KLR3Q"
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-  -->
+  <!-- End Google Tag Manager (noscript) -->
 
   <a class="skip" href="#tresc">Przejdź do treści</a>
 
@@ -157,13 +158,13 @@
         <div class="signup__text">
           <p class="label label--light">Dołącz do migaMY</p>
           <h2 id="zapis-title">Pierwszy krok?<br>Daj nam znać.</h2>
-          <p>Chcesz poznać podstawy PJM podczas 8&nbsp;spotkań? Zostaw kontakt i&nbsp;napisz do nas. Porozmawiajmy o&nbsp;Twoim udziale w&nbsp;kursie.</p>
+          <p>Chcesz poznać podstawy PJM podczas 8&nbsp;spotkań? Zostaw kontakt, a&nbsp;odezwiemy się. Porozmawiajmy o&nbsp;Twoim udziale w&nbsp;kursie.</p>
           <div class="signup__count">
             <span class="signup__num">08</span>
             <span class="signup__unit">spotkań na dobry początek</span>
             <span class="signup__tags">Od zera · Podstawowe znaki · Proste rozmowy</span>
           </div>
-          <p class="signup__note">Masz pytania o&nbsp;terminy, cenę lub formę zajęć? Zostaw je w&nbsp;wiadomości – porozmawiajmy.</p>
+          <p class="signup__note">Masz pytania o&nbsp;terminy, cenę lub formę zajęć? Zaznacz temat w&nbsp;formularzu – porozmawiajmy.</p>
         </div>
 
         <div class="form-card">
@@ -232,7 +233,7 @@
 
       <div class="foot__bottom">
         <p>© 2026 migaMY. Z otwartością na innych.</p>
-        <p><a href="#o-stronie">Polityka prywatności</a> · <button type="button" class="link-btn" id="consent-settings">Ustawienia zgód</button></p>
+        <p><a href="#o-stronie">Polityka prywatności</a> · <button type="button" class="link-btn" id="consent-settings">Ustawienia prywatności</button></p>
       </div>
     </div>
   </footer>

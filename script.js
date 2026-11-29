@@ -87,14 +87,50 @@ function validate() {
   return !firstInvalid;
 }
 
-/* ---------- 3. Zmiana zgód – zadziała po instalacji Cookiebot (spotkanie 3) ---------- */
+/* ---------- 3. Ustawienia prywatności i cofnięcie zgody (Cookiebot) ----------
+   Przycisk otwiera ponownie baner Cookiebot. Po zapisaniu nowej decyzji
+   porównujemy ją z poprzednią. Jeżeli użytkownik COFNĄŁ wcześniej udzieloną
+   kategorię, przeładowujemy stronę, żeby załadowane już biblioteki
+   (GA4, Clarity, Meta Pixel) przestały działać. Udzielenie zgody nie
+   wymaga przeładowania – tagi uruchomi reguła CE – consent update w GTM. */
 var consentBtn = document.getElementById('consent-settings');
 if (consentBtn) {
   consentBtn.addEventListener('click', function () {
     if (window.Cookiebot && typeof window.Cookiebot.renew === 'function') {
       window.Cookiebot.renew();
     } else {
-      alert('Baner zgód nie jest jeszcze podłączony (CMP dodajemy na spotkaniu 3).');
+      alert('Baner zgód nie jest jeszcze dostępny. Odśwież stronę albo wyłącz bloker reklam.');
     }
   });
 }
+
+var CONSENT_CATEGORIES = ['preferences', 'statistics', 'marketing'];
+var previousConsent = null;   // stan znany przed nową decyzją
+
+function readConsent() {
+  var c = (window.Cookiebot && window.Cookiebot.consent) || {};
+  var state = {};
+  CONSENT_CATEGORIES.forEach(function (k) { state[k] = c[k] === true; });
+  return state;
+}
+
+function wasRevoked(before, after) {
+  return CONSENT_CATEGORIES.some(function (k) { return before[k] && !after[k]; });
+}
+
+window.addEventListener('CookiebotOnConsentReady', function () {
+  var current = readConsent();
+
+  // Pierwsze zdarzenie po wczytaniu strony tylko zapamiętuje stan.
+  // Po przeładowaniu znów jest "pierwsze", więc nie powstaje pętla odświeżania.
+  if (previousConsent === null) {
+    previousConsent = current;
+    return;
+  }
+
+  if (wasRevoked(previousConsent, current)) {
+    window.location.reload();
+    return;
+  }
+  previousConsent = current;
+});

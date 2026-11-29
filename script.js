@@ -1,23 +1,24 @@
 /* Pomiar: strona tylko wypycha zdarzenia do dataLayer.
    GTM decyduje (zależnie od zgód), czy i dokąd je wysłać.
-   Do dataLayer NIGDY nie trafia imię, e-mail ani inna treść formularza. */
+   Do dataLayer NIGDY nie trafia imię, e-mail, telefon ani treść wiadomości. */
 window.dataLayer = window.dataLayer || [];
 function track(event, params) {
   window.dataLayer.push(Object.assign({ event: event }, params || {}));
 }
 
-/* 1. Kliknięcia CTA – każde CTA ma data-cta-id (naglowek, hero, oferta, faq) */
+/* 1. Kliknięcia CTA prowadzących do formularza.
+   cta_id: nawigacja, naglowek, hero, program, faq, stopka */
 document.querySelectorAll('[data-cta-id]').forEach(function (el) {
   el.addEventListener('click', function () {
     track('cta_click', {
       cta_id: el.dataset.ctaId,
-      cta_text: el.textContent.trim(),
+      cta_text: el.textContent.replace(/[↗↓]/g, '').trim(),
       cta_target: 'zapis'
     });
   });
 });
 
-/* 2. Widoczność sekcji oferty – raz na odsłonę, przy 50% widoczności */
+/* 2. Widoczność sekcji programu (oferty) – raz na odsłonę, przy 50% widoczności */
 var offer = document.querySelector('[data-section-id]');
 if (offer && 'IntersectionObserver' in window) {
   var io = new IntersectionObserver(function (entries) {
@@ -34,15 +35,15 @@ if (offer && 'IntersectionObserver' in window) {
 /* 3. Formularz: walidacja, form_start, generate_lead */
 var form = document.getElementById('lead-form');
 var success = document.getElementById('lead-success');
-var FORM_ID = 'zapis_kurs_pjm';
+var FORM_ID = 'zapis_migamy';
 var started = false;
 
-// Formularz jest tylko na stronie głównej – na podstronach pomijamy tę część
 if (form) {
   form.addEventListener('input', startOnce);
   form.addEventListener('change', startOnce);
   form.addEventListener('submit', onSubmit);
 }
+
 function startOnce() {
   if (started) return;
   started = true;
@@ -50,30 +51,30 @@ function startOnce() {
 }
 
 function setError(input, errId, msg) {
-  var err = document.getElementById(errId);
-  err.textContent = msg || '';
-  if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  document.getElementById(errId).textContent = msg || '';
+  input.setAttribute('aria-invalid', msg ? 'true' : 'false');
   return !msg;
 }
 
 function validate() {
-  var name = form.elements.name;
-  var email = form.elements.email;
-  var format = form.elements.format;
-  var consent = form.elements.consent;
-  var level = form.querySelector('input[name="level"]:checked');
-  var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
+  var f = form.elements;
+  var email = f.email.value.trim();
+  var phone = f.phone.value.trim();
+  var phoneDigits = phone.replace(/\D/g, '');
 
-  var results = [
-    [name, setError(name, 'f-name-err', name.value.trim().length < 2 ? 'Wpisz imię (co najmniej 2 znaki).' : '')],
-    [email, setError(email, 'f-email-err',
-      !email.value.trim() ? 'Wpisz adres e-mail.' :
-      !emailOk ? 'Wpisz adres w formacie nazwa@domena.pl.' : '')],
-    [form.querySelector('input[name="level"]'), setError(null, 'f-level-err', level ? '' : 'Wybierz swój poziom.')],
-    [format, setError(format, 'f-format-err', format.value ? '' : 'Wybierz formę zajęć.')],
-    [consent, setError(consent, 'f-consent-err', consent.checked ? '' : 'Zaznacz zgodę, żebyśmy mogli odpowiedzieć.')]
+  var checks = [
+    [f.name, setError(f.name, 'f-name-err',
+      f.name.value.trim().length < 2 ? 'Wpisz imię (co najmniej 2 znaki).' : '')],
+    [f.email, setError(f.email, 'f-email-err',
+      !email ? 'Wpisz adres e-mail.' :
+      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? 'Wpisz adres w formacie twoj@email.pl.' : '')],
+    [f.phone, setError(f.phone, 'f-phone-err',
+      phone && (!/^[+\d\s()-]+$/.test(phone) || phoneDigits.length < 9 || phoneDigits.length > 15)
+        ? 'Wpisz poprawny numer (9–15 cyfr) albo zostaw pole puste.' : '')],
+    [f.privacy, setError(f.privacy, 'f-privacy-err',
+      f.privacy.checked ? '' : 'Potwierdź zapoznanie się z polityką prywatności.')]
   ];
-  var firstBad = results.find(function (r) { return !r[1]; });
+  var firstBad = checks.find(function (c) { return !c[1]; });
   if (firstBad) firstBad[0].focus();
   return !firstBad;
 }
@@ -83,11 +84,7 @@ function onSubmit(e) {
   if (!validate()) return;
 
   // Tylko parametry nieosobowe
-  track('generate_lead', {
-    form_id: FORM_ID,
-    course_format: form.elements.format.value,
-    course_level: form.querySelector('input[name="level"]:checked').value
-  });
+  track('generate_lead', { form_id: FORM_ID });
 
   form.reset();
   form.hidden = true;
@@ -96,10 +93,13 @@ function onSubmit(e) {
 }
 
 /* 4. Zmiana zgód – działa po instalacji Cookiebot (spotkanie 3) */
-document.getElementById('consent-settings').addEventListener('click', function () {
-  if (window.Cookiebot && typeof window.Cookiebot.renew === 'function') {
-    window.Cookiebot.renew();
-  } else {
-    alert('Baner zgód nie jest jeszcze podłączony (CMP dodajemy na spotkaniu 3).');
-  }
-});
+var consentBtn = document.getElementById('consent-settings');
+if (consentBtn) {
+  consentBtn.addEventListener('click', function () {
+    if (window.Cookiebot && typeof window.Cookiebot.renew === 'function') {
+      window.Cookiebot.renew();
+    } else {
+      alert('Baner zgód nie jest jeszcze podłączony (CMP dodajemy na spotkaniu 3).');
+    }
+  });
+}

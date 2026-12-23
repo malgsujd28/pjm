@@ -89,23 +89,23 @@ function validate() {
 
 /* ---------- 3. Ustawienia prywatności i cofnięcie zgody (Cookiebot) ----------
    Przycisk otwiera ponownie baner Cookiebot. Po zapisaniu nowej decyzji
-   porównujemy ją z poprzednią. Jeżeli użytkownik COFNĄŁ wcześniej udzieloną
-   kategorię, przeładowujemy stronę, żeby załadowane już biblioteki
-   (GA4, Clarity, Meta Pixel) przestały działać. Udzielenie zgody nie
-   wymaga przeładowania – tagi uruchomi reguła CE – consent update w GTM. */
-var consentBtn = document.getElementById('consent-settings');
-if (consentBtn) {
-  consentBtn.addEventListener('click', function () {
-    if (window.Cookiebot && typeof window.Cookiebot.renew === 'function') {
-      window.Cookiebot.renew();
-    } else {
-      alert('Baner zgód nie jest jeszcze dostępny. Odśwież stronę albo wyłącz bloker reklam.');
-    }
-  });
-}
+   porównujemy ją ze stanem sprzed decyzji. Jeżeli użytkownik COFNĄŁ wcześniej
+   udzieloną kategorię, przeładowujemy stronę, żeby załadowane już biblioteki
+   (GA4, Clarity, Meta Pixel) przestały działać. Udzielenie zgody nie wymaga
+   przeładowania – tagi uruchomi reguła CE – consent update w GTM.
 
+   Stan "przed decyzją" zapamiętujemy na trzy sposoby, bo Cookiebot (ładowany
+   asynchronicznie przez GTM) może zgłosić pierwszą decyzję, zanim ten skrypt
+   zacznie nasłuchiwać:
+   a) gdy tylko obiekt Cookiebot ma już odczytaną decyzję (sprawdzanie co 200 ms),
+   b) przy pierwszym zdarzeniu CookiebotOnConsentReady,
+   c) tuż przed otwarciem banera przyciskiem "Ustawienia prywatności". */
 var CONSENT_CATEGORIES = ['preferences', 'statistics', 'marketing'];
 var previousConsent = null;   // stan znany przed nową decyzją
+
+function cookiebotReady() {
+  return !!(window.Cookiebot && window.Cookiebot.consent && window.Cookiebot.hasResponse);
+}
 
 function readConsent() {
   var c = (window.Cookiebot && window.Cookiebot.consent) || {};
@@ -118,11 +118,32 @@ function wasRevoked(before, after) {
   return CONSENT_CATEGORIES.some(function (k) { return before[k] && !after[k]; });
 }
 
+// a) zapamiętanie stanu, gdy Cookiebot jest gotowy (maks. ok. 10 s)
+var baselineTries = 0;
+var baselineTimer = setInterval(function () {
+  baselineTries++;
+  if (previousConsent === null && cookiebotReady()) previousConsent = readConsent();
+  if (previousConsent !== null || baselineTries > 50) clearInterval(baselineTimer);
+}, 200);
+
+var consentBtn = document.getElementById('consent-settings');
+if (consentBtn) {
+  consentBtn.addEventListener('click', function () {
+    if (window.Cookiebot && typeof window.Cookiebot.renew === 'function') {
+      // c) stan tuż przed zmianą decyzji
+      if (cookiebotReady()) previousConsent = readConsent();
+      window.Cookiebot.renew();
+    } else {
+      alert('Baner zgód nie jest jeszcze dostępny. Odśwież stronę albo wyłącz bloker reklam.');
+    }
+  });
+}
+
 window.addEventListener('CookiebotOnConsentReady', function () {
   var current = readConsent();
 
-  // Pierwsze zdarzenie po wczytaniu strony tylko zapamiętuje stan.
-  // Po przeładowaniu znów jest "pierwsze", więc nie powstaje pętla odświeżania.
+  // b) pierwsze zdarzenie bez znanego wcześniej stanu tylko zapamiętuje stan.
+  // Po przeładowaniu znów zaczynamy od zera, więc nie powstaje pętla odświeżania.
   if (previousConsent === null) {
     previousConsent = current;
     return;

@@ -121,7 +121,11 @@ a { color: inherit; }
 .program .label { font-size: .65rem; margin-bottom: 1rem; }
 .program h3 { font-size: 1.25rem; font-weight: 500; }
 .program p { color: var(--muted); font-size: .88rem; margin: 0; }
-.program__cta { margin: 2.25rem 0 0; }
+.offer-summary {
+  margin: 2.25rem 0 0; padding: 1.4rem 1.6rem; border-radius: 12px; background: var(--white);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem;
+}
+.offer-summary__text { margin: 0; max-width: 34rem; }
 
 .pjm { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: center; }
 .pjm__img { border-radius: var(--radius); width: 100%; aspect-ratio: 1264 / 848; object-fit: cover; }
